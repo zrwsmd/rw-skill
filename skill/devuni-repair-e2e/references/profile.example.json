@@ -1,0 +1,93 @@
+{
+  "repo": "F:/plc-agent",
+  "workspace": "D:/a8/a8.code-workspace",
+  "projectRoot": "D:/a8/SC5100",
+  "sourcePath": "D:/a8/SC5100/TankLevelControl.st",
+  "targetIp": "192.168.37.202",
+  "taskName": "MainControlTask",
+  "programName": "TankLevelControl",
+  "periodMs": 50,
+  "userRequirement": "水箱液位 0 到 100%，上电自动运行。液位低于 30% 开进水泵、关排水阀；到 80% 关泵、开排水阀；中间保持原状态。泵和阀不能同时开。泵开每周期加 1，阀开每周期减 1，限制在 0 到 100。",
+  "existingPlan": "D:/a8/SC5100/TankLevelControl.plc-test-plan.json",
+  "repairScenario": {
+    "enabled": true,
+    "bugMutation": {
+      "find": "ELSIF LevelAtScan >= StopPumpLevel THEN\n    PumpRun := FALSE;\n    DrainValveOpen := TRUE;",
+      "replace": "ELSIF LevelAtScan >= StopPumpLevel THEN\n    PumpRun := TRUE;\n    DrainValveOpen := FALSE;"
+    },
+    "plan": {
+      "program": "TankLevelControl.st",
+      "options": {
+        "inputMode": "write_once",
+        "perCaseBudgetMs": 10000
+      },
+      "cases": [
+        {
+          "type": "sequence",
+          "name": "hysteresis_switch_check",
+          "steps": [
+            {
+              "set": { "LevelPercent": 25 },
+              "waitFor": { "var": "LevelPercent", "op": ">=", "value": 32, "timeoutMs": 4000 },
+              "expect": [
+                { "var": "PumpRun", "op": "==", "value": true },
+                { "var": "DrainValveOpen", "op": "==", "value": false },
+                { "var": "Stage", "op": "==", "value": 1 }
+              ]
+            },
+            {
+              "set": { "LevelPercent": 78 },
+              "settleMs": 350,
+              "expect": [
+                { "var": "PumpRun", "op": "==", "value": false },
+                { "var": "DrainValveOpen", "op": "==", "value": true }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "name": "level_motion_trace",
+          "vars": ["LevelPercent", "PumpRun", "DrainValveOpen", "Stage"],
+          "durationMs": 1200,
+          "expectShape": [
+            { "var": "LevelPercent", "kind": "range", "min": 0, "max": 100 },
+            { "var": "LevelPercent", "kind": "changed" }
+          ]
+        }
+      ]
+    }
+  },
+  "conflictScenario": {
+    "enabled": true,
+    "plan": {
+      "program": "TankLevelControl.st",
+      "options": {
+        "inputMode": "write_once",
+        "perCaseBudgetMs": 6000
+      },
+      "cases": [
+        {
+          "type": "sequence",
+          "name": "unreachable_high_alarm_without_set",
+          "steps": [
+            {
+              "set": { "LevelPercent": 78 },
+              "waitFor": { "var": "LevelPercent", "op": ">=", "value": 95, "timeoutMs": 2500 },
+              "expect": [
+                { "var": "HighLevelAlarm", "op": "==", "value": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expectedConflict": {
+      "reason": "需求规定液位到 80% 即关泵开排水阀，无外部激励时闭环液位在 29%～80% 往复，waitFor 等待 LevelPercent >= 95 不可达。",
+      "requirementQuote": "到 80% 关泵、开排水阀；中间保持原状态。",
+      "failingCase": "unreachable_high_alarm_without_set",
+      "stepIndex": 0,
+      "confidence": 0.96
+    }
+  }
+}

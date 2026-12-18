@@ -1,0 +1,4 @@
+interface:
+  display_name: "DevUni 真机闭环 E2E 实测"
+  short_description: "通过命令行在真机上全自动实测编译、部署、运行、打回修复 ST 与计划冲突拦截闭环，生成报告"
+  default_prompt: "使用 $devuni-repair-e2e 对指定 DevUni 工程和真机执行闭环回归测试，验证编译部署、真机失败打回修复 ST 以及计划冲突拦截，输出报告。"

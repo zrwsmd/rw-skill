@@ -1,0 +1,4 @@
+interface:
+  display_name: "DevUni 接口实测"
+  short_description: "通过命令行实测 DevUni 变量监控、写值与 Trace，保存回执和恢复结果"
+  default_prompt: "使用 $devuni-api-test 测试指定 DevUni 工程的变量接口，通过命令行执行并汇总可复现问题。"

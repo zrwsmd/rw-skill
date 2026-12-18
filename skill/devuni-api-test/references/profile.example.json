@@ -1,0 +1,40 @@
+{
+  "repo": "F:/plc-agent",
+  "workspace": "D:/a40/a40.code-workspace",
+  "targetIp": "192.168.37.202",
+  "taskName": "MainTask2",
+  "programName": "ConstantPressureWaterSupply",
+  "monitorPaths": [
+    "ConstantPressureWaterSupply.ScanCounter",
+    "ConstantPressureWaterSupply.StateCode",
+    "ConstantPressureWaterSupply.SystemEnabled",
+    "ConstantPressureWaterSupply.PressureFeedback_MPa",
+    "ConstantPressureWaterSupply.VfdRunCmd",
+    "ConstantPressureWaterSupply.VfdFreqCmd_Hz",
+    "ConstantPressureWaterSupply.UnderVoltageAlarm"
+  ],
+  "tracePaths": [
+    "ConstantPressureWaterSupply.PressureFeedback_MPa",
+    "ConstantPressureWaterSupply.VfdFreqCmd_Hz",
+    "ConstantPressureWaterSupply.StateCode",
+    "ConstantPressureWaterSupply.VfdRunCmd"
+  ],
+  "traceDurationMs": 1000,
+  "frameReads": 3,
+  "readIntervalMs": 250,
+  "allowMonitorReplacement": true,
+  "diagnoseRuntimePaths": true,
+  "plan": "D:/a40/SC5100/ConstantPressureWaterSupply.plc-test-plan.json",
+  "write": {
+    "path": "ConstantPressureWaterSupply.PressureSetpoint_MPa",
+    "value": 0.41,
+    "expectedOriginal": 0.4,
+    "tolerance": 0.000001
+  },
+  "force": {
+    "path": "ConstantPressureWaterSupply.PressureSetpoint_MPa",
+    "value": 0.42,
+    "expectedOriginal": 0.4,
+    "tolerance": 0.000001
+  }
+}
